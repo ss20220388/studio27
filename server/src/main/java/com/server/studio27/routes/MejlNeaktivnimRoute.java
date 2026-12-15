@@ -24,7 +24,7 @@ public class MejlNeaktivnimRoute {
             WHERE u.email IS NOT NULL AND u.email <> ''
               AND NOT EXISTS (SELECT 1 FROM pohadja p WHERE p.studentId = s.studentId)
               AND NOT EXISTS (SELECT 1 FROM platio pl WHERE pl.studentId = s.studentId AND pl.status IN ('P', 'C'))
-              AND NOT EXISTS (SELECT 1 FROM podsetnik_odjava o WHERE o.email = u.email)
+              AND NOT EXISTS (SELECT 1 FROM podsetnik_odjava o WHERE o.email = u.email COLLATE utf8mb4_general_ci)
             """;
 
     private final JdbcTemplate jdbc;

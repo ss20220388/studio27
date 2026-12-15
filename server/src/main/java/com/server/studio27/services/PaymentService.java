@@ -239,7 +239,7 @@ public class PaymentService {
     private Map<String, Object> loadPendingOrder(String orderId) {
         try {
             return jdbcTemplate.queryForMap(
-                    "SELECT student_id, course_ids, paket_ids, processed FROM pending_orders WHERE order_id = :orderId",
+                    "SELECT student_id, course_ids, paket_ids, CAST(processed AS SIGNED) AS processed FROM pending_orders WHERE order_id = :orderId",
                     new MapSqlParameterSource("orderId", orderId)
             );
         } catch (Exception e) {
@@ -363,7 +363,10 @@ public class PaymentService {
             return false;
         }
 
-        if (isProcessed(pending)) {
+        // processed: 0 = nije obradjeno, 1 = uspesno placeno, 2 = odbijeno.
+        // Odbijanje ne sme da blokira kasniji uspeh: kupac na stranici banke
+        // moze da pokusa ponovo pod ISTIM OrderID-jem i banka posalje 404 pa 000.
+        if (isProcessed(pending) || ((Number) pending.get("processed")).intValue() == 2) {
             System.out.println("[PaymentService] orderId=" + orderId + " je već obrađen, preskačem duplikat (odbijena uplata).");
             return false;
         }
@@ -398,7 +401,7 @@ public class PaymentService {
         }
 
         jdbcTemplate.update(
-                "UPDATE pending_orders SET processed = 1 WHERE order_id = :orderId",
+                "UPDATE pending_orders SET processed = 2 WHERE order_id = :orderId",
                 new MapSqlParameterSource("orderId", orderId)
         );
 
