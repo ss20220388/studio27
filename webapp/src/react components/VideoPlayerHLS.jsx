@@ -1,12 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
 import Hls from "hls.js";
-import useZastitaSnimanja from "./useZastitaSnimanja";
 
 const VideoPlayerHLS = ({ videoId, fileName = "index.m3u8", accessToken, API_URL }) => {
   const videoRef = useRef();
   const reachedCheckpoints = useRef(new Set());
   const [userId, setUserId] = useState(null);
-  const { razlog, poruka, otkljucaj } = useZastitaSnimanja(videoRef);
 
   useEffect(() => {
     async function fetchUser() {
@@ -147,28 +145,12 @@ const VideoPlayerHLS = ({ videoId, fileName = "index.m3u8", accessToken, API_URL
     <div className="relative w-full h-full" onContextMenu={(e) => e.preventDefault()}>
       <video
         ref={videoRef}
-        controls={!razlog}
+        controls
         playsInline
-        controlsList="nodownload noremoteplayback"
-        disablePictureInPicture
+        controlsList="nodownload"
         onTimeUpdate={handleTimeUpdate}
-        onPlay={() => razlog && videoRef.current.pause()}
-        className={`w-full h-full object-contain bg-black ${razlog ? "invisible" : ""}`}
+        className="w-full h-full object-contain bg-black"
       />
-      {razlog && (
-        <div data-preko-slike className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-black px-6 text-center">
-          <p className="text-sm text-white">{poruka}</p>
-          {razlog !== "devtools" && (
-            <button
-              type="button"
-              onClick={otkljucaj}
-              className="rounded-lg bg-white px-5 py-2 text-sm font-medium text-black hover:bg-neutral-200"
-            >
-              Nastavi gledanje
-            </button>
-          )}
-        </div>
-      )}
     </div>
   );
 };
