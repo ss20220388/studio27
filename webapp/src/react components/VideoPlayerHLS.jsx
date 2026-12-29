@@ -147,7 +147,8 @@ const VideoPlayerHLS = ({ videoId, fileName = "index.m3u8", accessToken, API_URL
         ref={videoRef}
         controls
         playsInline
-        controlsList="nodownload"
+        controlsList="nodownload noremoteplayback"
+        disablePictureInPicture
         onTimeUpdate={handleTimeUpdate}
         className="w-full h-full object-contain bg-black"
       />
